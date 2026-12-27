@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; worker-src 'self' blob:; connect-src 'self'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BreathKey</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<!-- All visible text carries a data-i18n key; src/lang holds the English, German and Turkish texts. -->
+<body data-light="off">
+  <div id="app" data-phase="welcome">
+    <header class="topbar">
+      <div class="brand">
+        <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+          <rect x="2" y="2" width="28" height="28" rx="9" fill="none" stroke="currentColor" stroke-width="2"/>
+          <path d="M7 14c4.2 5.6 13.8 5.6 18 0M10.3 17.2l-1.9 2.7M16 18.6v3.3M21.7 17.2l1.9 2.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>BreathKey</span>
+      </div>
+      <div class="topbar-right">
+        <span id="sim-badge" class="badge" data-i18n="badge.simulator" hidden></span>
+        <label class="lang-pick">
+          <span class="sr-only" data-i18n="lang.label"></span>
+          <select id="lang" aria-label="Language"></select>
+        </label>
+        <span id="gate-pill" class="pill" data-state="idle" role="status" aria-live="polite"><i></i><span id="gate-text"></span></span>
+        <button id="btn-stop" class="ghost" data-i18n="btn.cameraOff" hidden></button>
+      </div>
+    </header>
+    <p id="app-notice" class="app-notice error" role="status" hidden></p>
+
+    <!-- WELCOME -->
+    <main id="view-welcome" class="view">
+      <div class="welcome">
+        <div class="welcome-copy">
+          <p class="eyebrow" data-i18n="welcome.eyebrow"></p>
+          <h1><span id="welcome-title1" data-i18n="welcome.title1.eyes"></span><br /><span id="welcome-title2" data-i18n="welcome.title2.eyes"></span></h1>
+          <p id="welcome-lede" class="lede" data-i18n="welcome.lede.eyes"></p>
+          <ol class="steps">
+            <li><span><b data-i18n="welcome.step1.bold"></b> <span data-i18n="welcome.step1.rest"></span></span></li>
+            <li><span><b id="welcome-step2-bold" data-i18n="welcome.step2.bold.eyes"></b> <span id="welcome-step2-rest" data-i18n="welcome.step2.rest.eyes"></span></span></li>
+            <li><span><b data-i18n="welcome.step3.bold"></b> <span data-i18n="welcome.step3.rest"></span></span></li>
+          </ol>
+        </div>
+        <div class="card consent">
+          <h2 data-i18n="consent.title"></h2>
+          <ul>
+            <li data-i18n="consent.b1"></li>
+            <li data-i18n="consent.b2"></li>
+            <li data-i18n="consent.b3"></li>
+            <li data-i18n="consent.b4"></li>
+            <li data-i18n="consent.b5"></li>
+            <li data-i18n="consent.b6"></li>
+          </ul>
+          <label class="check"><input type="checkbox" id="consent" /><span data-i18n="consent.check"></span></label>
+          <div id="key-row" class="field" hidden>
+            <label for="api-key" data-i18n="welcome.keyLabel"></label>
+            <input id="api-key" type="password" autocomplete="off" spellcheck="false" />
+          </div>
+          <div class="languages">
+            <div class="field">
+              <label for="writer-language-w" data-i18n="language.writer"></label>
+              <select id="writer-language-w"></select>
+            </div>
+            <div class="field" id="partner-language-settings">
+              <label for="partner-language-w" data-i18n="language.partner"></label>
+              <select id="partner-language-w" aria-describedby="partner-language-help"></select>
+            </div>
+          </div>
+          <p id="partner-language-help" class="note" data-i18n="language.partnerHelp"></p>
+          <div class="actions">
+            <button id="btn-camera" class="primary" data-i18n="welcome.startFaceSelection" disabled></button>
+            <button id="btn-sim" class="secondary" data-i18n="welcome.startSim"></button>
+          </div>
+          <p id="welcome-error" class="error" role="alert" hidden></p>
+          <details class="more">
+            <summary data-i18n="welcome.more"></summary>
+            <div class="field inline voice-row">
+              <label for="voice-gender-w" data-i18n="voice.label"></label>
+              <select id="voice-gender-w" class="voice-gender"></select>
+              <button id="voice-test-w" class="ghost voice-test" data-i18n="voice.test"></button>
+            </div>
+            <p id="voice-note-w" class="note" role="status"></p>
+            <div id="camera-resolution-row" class="field inline" hidden>
+              <label for="camera-resolution" data-i18n="camera.resolution"></label>
+              <select id="camera-resolution">
+                <option value="1080p">Full HD · 1080p</option>
+                <option value="720p">HD · 720p</option>
+              </select>
+            </div>
+          </details>
+          <div class="consent-foot">
+            <button id="btn-lab" class="linklike" data-i18n="lab.open"></button>
+            <button id="btn-erase" class="linklike" data-i18n="welcome.erase"></button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- CALIBRATION -->
+    <main id="view-calibrate" class="view" hidden>
+      <ol id="stepper" class="stepper" data-i18n-aria="cal.steps.aria">
+        <li data-step="comfort" data-i18n="cal.steps.comfort"></li>
+        <li data-step="eyes" data-i18n="cal.steps.eyes"></li>
+      </ol>
+      <section id="writer-enroll" class="writer-enroll" hidden>
+        <h2 data-i18n="writer.title"></h2>
+        <p data-i18n="writer.instructions"></p>
+        <div id="writer-preview" class="writer-preview" hidden>
+          <canvas id="writer-scene" data-i18n-aria="writer.preview"></canvas>
+          <div id="writer-faces" class="writer-faces"></div>
+        </div>
+        <p id="writer-enroll-status" role="status"></p>
+      </section>
+      <div class="stage" id="cal-stage">
+        <canvas id="ring-cal" class="ring" width="1040" height="720" aria-hidden="true"></canvas>
+        <div class="stage-copy">
+          <h2 id="cal-title"></h2>
+          <p id="cal-text" class="lede"></p>
+          <p id="cal-meta" class="meta"></p>
+          <div class="actions">
+            <button id="btn-cal-retry" class="primary" data-i18n="cal.retry" hidden></button>
+          </div>
+        </div>
+        <video id="preview-cal" class="preview" muted playsinline data-i18n-aria="cal.preview.aria"></video>
+      </div>
+    </main>
+
+    <!-- RUN -->
+    <main id="view-run" class="view" hidden>
+      <div class="run">
+        <section class="compose">
+          <div class="message" aria-live="polite">
+            <span id="message-text"></span><span class="caret"></span>
+            <span id="message-hint" class="hint" data-i18n="run.hint.eyes"></span>
+          </div>
+          <div id="message-translation" class="message-translation" aria-live="polite" hidden>
+            <span id="message-translation-lang" class="translation-language"></span>
+            <span id="message-translation-text"></span>
+          </div>
+          <p id="run-speech-status" class="note" role="status" hidden></p>
+          <div id="run-session" class="run-session" hidden>
+            <p id="run-session-help" role="status" data-i18n="run.session.help" hidden></p>
+            <button type="button" id="btn-pause-input" class="secondary" data-i18n="run.session.pause"></button>
+            <button type="button" id="btn-resume-input" class="secondary" aria-describedby="run-session-help" data-i18n="run.session.resume" hidden disabled></button>
+          </div>
+          <section id="conversation" class="conversation" aria-live="polite" hidden>
+            <div>
+              <span class="conversation-label" data-i18n="question.prompt"></span>
+              <p id="conversation-prompt"></p>
+              <p id="conversation-prompt-partner" class="conversation-partner"></p>
+            </div>
+            <div id="conversation-answer-block" hidden>
+              <span class="conversation-label" data-i18n="question.answer"></span>
+              <p id="conversation-answer"></p>
+              <p id="conversation-answer-partner" class="conversation-partner"></p>
+            </div>
+          </section>
+          <div id="keyboard" class="keyboard" role="group" data-i18n-aria="run.keyboard.aria"></div>
+          <div id="asleep" class="asleep" hidden><b data-i18n="run.asleep.title"></b> <span id="asleep-text" data-i18n="run.asleep.text.eyes"></span></div>
+        </section>
+        <aside class="side">
+          <details id="question-tools" class="card question-tools">
+            <summary><span id="question-open" data-i18n="question.open"></span> <span id="question-active-language" class="conversation-partner"></span></summary>
+            <form id="question-form">
+              <label id="question-language-label" for="question-language"></label>
+              <select id="question-language"></select>
+              <label id="question-choice-label" for="question-choice"></label>
+              <select id="question-choice"></select>
+              <div class="actions">
+                <button type="submit" id="question-send" class="secondary"></button>
+                <button type="button" id="question-close" class="linklike" hidden></button>
+              </div>
+            </form>
+          </details>
+          <div class="card eye-signal">
+            <h3 id="signal-title"></h3>
+            <p id="signal-eyes" class="signal-eyes" data-state="none"></p>
+            <canvas id="ring-run" class="ring-small" width="640" height="200" aria-hidden="true"></canvas>
+            <div class="signal-hold" aria-hidden="true"><i id="signal-hold"></i></div>
+            <p id="signal-lids" class="signal-lids"></p>
+            <p class="signal-lids" data-i18n="signal.line"></p>
+            <p id="selection-status" class="selection-status" role="status"></p>
+            <div id="sim-help-eyes" class="sim-help" data-i18n="run.sim.eyes" hidden></div>
+          </div>
+          <video id="preview-run" class="preview-small" muted playsinline data-i18n-aria="cal.preview.aria"></video>
+          <div class="card controls">
+            <div class="field inline">
+              <label for="speed" data-i18n="run.speed"></label>
+              <select id="speed">
+                <option value="relaxed" data-i18n="run.speed.relaxed"></option>
+                <option value="standard" data-i18n="run.speed.standard"></option>
+                <option value="quick" data-i18n="run.speed.quick"></option>
+              </select>
+            </div>
+            <div id="eye-hold-row" class="field inline">
+              <label for="eye-hold" data-i18n="eyes.hold"></label>
+              <select id="eye-hold">
+                <option value="short" data-i18n="eyes.hold.short"></option>
+                <option value="standard" data-i18n="eyes.hold.standard"></option>
+                <option value="long" data-i18n="eyes.hold.long"></option>
+              </select>
+            </div>
+            <div class="field inline">
+              <label for="screen-light" data-i18n="run.light"></label>
+              <select id="screen-light" aria-describedby="screen-light-help">
+                <option value="auto" data-i18n="run.light.auto"></option>
+                <option value="off" data-i18n="run.light.off"></option>
+                <option value="soft" data-i18n="run.light.soft"></option>
+                <option value="bright" data-i18n="run.light.bright"></option>
+              </select>
+            </div>
+            <p id="screen-light-help" class="note" data-i18n="run.light.help"></p>
+            <div class="field inline voice-row">
+              <label for="voice-gender" data-i18n="voice.label"></label>
+              <select id="voice-gender" class="voice-gender"></select>
+              <button id="voice-test" class="ghost voice-test" data-i18n="voice.test"></button>
+            </div>
+            <p id="voice-note" class="note" role="status"></p>
+            <label class="check small"><input type="checkbox" id="sound" /><span data-i18n="run.sound"></span></label>
+            <label class="check small"><input type="checkbox" id="show-preview" /><span data-i18n="run.preview"></span></label>
+            <div class="actions">
+              <button id="btn-recal" class="secondary" data-i18n="run.recal"></button>
+              <button id="btn-forget" class="linklike" data-i18n="run.forget"></button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- TEST PANEL -->
+    <main id="view-lab" class="view" hidden>
+      <div class="lab">
+        <section class="lab-stage">
+          <div class="lab-camera-heading">
+            <h2 data-i18n="lab.cameraTitle"></h2>
+            <span id="lab-camera-status" class="lab-camera-status" data-state="waiting" role="status"></span>
+          </div>
+          <div class="lab-video-wrap">
+            <video id="lab-video" class="lab-video" muted playsinline data-i18n-aria="cal.preview.aria"></video>
+            <div id="lab-novideo" class="lab-novideo" data-i18n="lab.noVideo" hidden></div>
+          </div>
+          <div id="lab-capture-controls" class="lab-capture-controls" hidden>
+            <p id="lab-capture-settings" class="lab-framing" hidden></p>
+            <div class="lab-light">
+              <label for="lab-screen-light" data-i18n="run.light"></label>
+              <select id="lab-screen-light">
+                <option value="auto" data-i18n="run.light.auto"></option>
+                <option value="off" data-i18n="run.light.off"></option>
+                <option value="soft" data-i18n="run.light.soft"></option>
+                <option value="bright" data-i18n="run.light.bright"></option>
+              </select>
+            </div>
+          </div>
+          <p id="lab-framing" class="lab-framing" data-i18n="lab.framing"></p>
+          <div id="lab-overlay" class="lab-overlay" data-phase="idle" aria-live="polite">
+            <div class="lab-cue-copy">
+              <div id="lab-count" class="lab-count"></div>
+              <div id="lab-big" class="lab-big"></div>
+              <div id="lab-sub" class="lab-sub"></div>
+            </div>
+            <div class="lab-progress"><i id="lab-progress-bar"></i></div>
+          </div>
+          <p id="lab-readiness" class="lab-readiness" role="status"></p>
+          <div class="lab-controls">
+            <button id="lab-start" class="primary" data-i18n="lab.start" disabled></button>
+            <button id="lab-stop" class="secondary" data-i18n="lab.stop" disabled></button>
+            <button id="lab-save" class="secondary" data-i18n="lab.save" disabled></button>
+          </div>
+          <p id="lab-status" class="lab-status" role="status"></p>
+        </section>
+        <aside class="lab-side">
+          <div class="card lab-card">
+            <h3 data-i18n="lab.eyeSignal"></h3>
+            <canvas id="lab-chart" class="lab-chart" width="760" height="300" aria-hidden="true"></canvas>
+          </div>
+          <div id="lab-blink-card" class="card lab-card">
+            <h3 data-i18n="lab.blinkTitle"></h3>
+            <div class="lab-blink-row"><span id="lab-blink-dot" class="lab-blink-dot"></span><span id="lab-blink-count"></span></div>
+          </div>
+          <div class="card lab-card lab-results-card">
+            <h3 data-i18n="lab.results"></h3>
+            <div id="lab-summary" class="lab-summary" aria-live="polite" hidden></div>
+            <ol id="lab-results" class="lab-results"></ol>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+  <script type="module" src="renderer.js"></script>
+</body>
+</html>

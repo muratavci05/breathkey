@@ -1,0 +1,33 @@
+{
+  "name": "breathkey",
+  "version": "0.1.0",
+  "description": "Camera-based multilingual assistive communication with a personal eye-closure switch. Built on the Presage SmartSpectra SDK.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "build": "node scripts/build.mjs",
+    "start": "npm run build && electron dist/main.mjs",
+    "start:sim": "npm run build && BREATHKEY_SOURCE=sim electron dist/main.mjs",
+    "smoke": "npm run build && BREATHKEY_SELFTEST=1 BREATHKEY_SOURCE=sim electron dist/main.mjs",
+    "install:voice:tr": "sh scripts/install-turkish-voices.sh",
+    "spike": "node scripts/spike.ts",
+    "analyze": "node scripts/analyze.ts",
+    "check": "npm run typecheck && npm test"
+  },
+  "dependencies": {
+    "@smartspectra/node-sdk": "^3.5.0",
+    "@vladmandic/face-api": "1.7.15"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "electron": "^45.7.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  }
+}

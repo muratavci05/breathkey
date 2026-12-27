@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+.env.*
+*.local.json
+recordings/
+.DS_Store
+
+.breathkey-build-*/
